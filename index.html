@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Level Test</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --success-color: #2ECC71;
+            --dark-color: #2C3E50;
+            --light-bg: #F8F9FA;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .quiz-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 25px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .header {
+            border-bottom: 2px solid #EEEEEE;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .progress-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #7F8C8D;
+        }
+        .level-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .question-box {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .option-btn.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .input-box {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+        .input-box:focus {
+            border-color: var(--primary-color);
+        }
+        .submit-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        .result-screen {
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .result-screen h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        .level-result {
+            font-size: 32px;
+            color: var(--primary-color);
+            font-weight: 800;
+            margin: 20px 0;
+            background: #EBF5FB;
+            padding: 15px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .score-details {
+            font-size: 16px;
+            color: #7F8C8D;
+            margin-bottom: 25px;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="result-screen">
+        <h2>English Grammar Level Test</h2>
+        <p style="margin-bottom: 20px; color: #7F8C8D;">Ushbu test 40 ta savoldan iborat bo'lib, sizning grammatika darajangizni aniqlab beradi.</p>
+        <button id="start-btn" class="submit-btn" style="background: var(--primary-color);">Testni Boshlash</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden">
+        <div class="header">
+            <span id="progress" class="progress-text">Savol: 1/40</span>
+            <span id="current-level-tag" class="level-badge">A1</span>
+        </div>
+        <div>
+            <div id="question" class="question-box"></div>
+            
+            <!-- Multiple Choice Container -->
+            <div id="mc-container" class="options-container"></div>
+            
+            <!-- Gap Filling Container -->
+            <div id="gf-container" class="hidden">
+                <input type="text" id="gap-input" class="input-box" placeholder="Javobingizni yozing..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <button id="gf-submit" class="submit-btn">Keyingisi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-screen hidden">
+        <h2>Sizning Natijangiz!</h2>
+        <div id="level-output" class="level-result">-</div>
+        <p id="score-output" class="score-details"></p>
+        <button id="restart-btn" class="submit-btn" style="background: var(--primary-color);">Testni Qayta Topshirish</button>
+    </div>
+</div>
+
+<script>
+    // 40 ta Savollar Jamlanmasi (10 tadan har bir daraja uchun)
+    const questions = [
+        // === ELEMENTARY (A1) ===
+        { type: "mc", level: "A1", q: "He ___ a student. He studies at university.", options: ["am", "is", "are", "be"], answer: "is" },
+        { type: "mc", level: "A1", q: "Where ___ you live?", options: ["do", "does", "are", "is"], answer: "do" },
+        { type: "mc", level: "A1", q: "I have two ___.", options: ["childs", "child", "children", "childrens"], answer: "children" },
+        { type: "mc", level: "A1", q: "Look at ___ birds flying over there in the sky!", options: ["this", "that", "these", "those"], answer: "those" },
+        { type: "mc", level: "A1", q: "We ___ to the cinema yesterday.", options: ["go", "went", "gone", "going"], answer: "went" },
+        { type: "gf", level: "A1", q: "She ___ (have) a beautiful cat. (Hozirgi zamonda yozing)", answer: "has" },
+        { type: "gf", level: "A1", q: "What time do you usually get ___ in the morning?", answer: "up" },
+        { type: "gf", level: "A1", q: "There is ___ apple on the table. (Artikl kiriting)", answer: "an" },
+        { type: "gf", level: "A1", q: "This car belongs to me. It is ___.", answer: "mine" },
+        { type: "gf", level: "A1", q: "London is bigger ___ Tashkent.", answer: "than" },
+
+        // === PRE-INTERMEDIATE (A2) ===
+        { type: "mc", level: "A2", q: "I ___ my homework when the phone rang.", options: ["did", "was doing", "have done", "am doing"], answer: "was doing" },
+        { type: "mc", level: "A2", q: "Have you ___ been to London?", options: ["never", "ever", "yet", "already"], answer: "ever" },
+        { type: "mc", level: "A2", q: "If it rains tomorrow, we ___ at home.", options: ["stay", "will stay", "stayed", "would stay"], answer: "will stay" },
+        { type: "mc", level: "A2", q: "This is the ___ movie I have ever seen.", options: ["good", "better", "best", "most good"], answer: "best" },
+        { type: "mc", level: "A2", q: "You ___ smoke here. It is strictly forbidden.", options: ["mustn't", "don't have to", "shouldn't", "can't"], answer: "mustn't" },
+        { type: "gf", level: "A2", q: "He has been living here ___ 2020.", answer: "since" },
+        { type: "gf", level: "A2", q: "English is ___ (speak) all over the world. (To'g'ri fe'l shakli)", answer: "spoken" },
+        { type: "gf", level: "A2", q: "I'm looking forward ___ meeting you next week.", answer: "to" },
+        { type: "gf", level: "A2", q: "How ___ money do you need for the trip?", answer: "much" },
+        { type: "gf", level: "A2", q: "They left the room without ___ (say) anything.", answer: "saying" },
+
+        // === INTERMEDIATE (B1) ===
+        { type: "mc", level: "B1", q: "I wish I ___ more time to practice English.", options: ["have", "had", "will have", "have had"], answer: "had" },
+        { type: "mc", level: "B1", q: "The man ___ stole the car was caught by the police.", options: ["which", "who", "whose", "whom"], answer: "who" },
+        { type: "mc", level: "B1", q: "By the time we arrived, the train ___ left.", options: ["has", "had", "was", "would"], answer: "had" },
+        { type: "mc", level: "B1", q: "I am used to ___ early in the morning.", options: ["wake up", "waking up", "woke up", "woken up"], answer: "waking up" },
+        { type: "mc", level: "B1", q: "He asked me where ___.", options: ["did I live", "I lived", "do I live", "I live"], answer: "I lived" },
+        { type: "gf", level: "B1", q: "If I ___ (be) you, I would accept the job offer.", answer: "were" },
+        { type: "gf", level: "B1", q: "Despite ___ (be) tired, she finished her project.", answer: "being" },
+        { type: "gf", level: "B1", q: "Neither Sarah ___ John passed the final test.", answer: "nor" },
+        { type: "gf", level: "B1", q: "The homework must ___ handed in by Friday.", answer: "be" },
+        { type: "gf", level: "B1", q: "You don't need to bring anything, ___ you?", answer: "do" },
+
+        // === UPPER-INTERMEDIATE / ADVANCED (B2-C1) ===
+        { type: "mc", level: "B2-C1", q: "Hardly ___ entered the room when the lights went out.", options: ["I had", "had I", "did I", "I did"], answer: "had I" },
+        { type: "mc", level: "B2-C1", q: "It's high time you ___ looking for a real job.", options: ["start", "started", "have started", "will start"], answer: "started" },
+        { type: "mc", level: "B2-C1", q: "I'd rather you ___ tell anyone what I just said.", options: ["don't", "didn't", "not to", "won't"], answer: "didn't" },
+        { type: "mc", level: "B2-C1", q: "She was blamed ___ causing the car accident.", options: ["for", "of", "about", "with"], answer: "for" },
+        { type: "mc", level: "B2-C1", q: "___ he works hard, he cannot support his large family.", options: ["No matter", "However", "Much as", "Although"], answer: "Much as" },
+        { type: "gf", level: "B2-C1", q: "But ___ your help, I wouldn't have passed the IELTS exam.", answer: "for" },
+        { type: "gf", level: "B2-C1", q: "The criminal confessed to ___ (steal) the valuable diamonds.", answer: "stealing" },
+        { type: "gf", level: "B2-C1", q: "No sooner had he left ___ it started pouring with rain.", answer: "than" },
+        { type: "gf", level: "B2-C1", q: "I suggested that he ___ (go) to the doctor immediately. (Subjunctive)", answer: "go" },
+        { type: "gf", level: "B2-C1", q: "He looks very tired. He must have ___ working all night.", answer: "been" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isLocked = false; // Double-tap protection lock variable
+
+    // DOM Elementlari
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionEl = document.getElementById('question');
+    const mcContainer = document.getElementById('mc-container');
+    const gfContainer = document.getElementById('gf-container');
+    const gapInput = document.getElementById('gap-input');
+    const progressEl = document.getElementById('progress');
+    const levelTagEl = document.getElementById('current-level-tag');
+    const levelOutput = document.getElementById('level-output');
+    const scoreOutput = document.getElementById('score-output');
+
+    // Event Listeners (Standard Compliance)
+    document.getElementById('start-btn').addEventListener('click', startQuiz);
+    document.getElementById('gf-submit').addEventListener('click', handleGapFillingSubmit);
+    document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+    
+    // Gap-input dagi Enter tugmasini ushlash
+    gapInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleGapFillingSubmit();
+        }
+    });
+
+    function startQuiz() {
+        startScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isLocked = false; // Lock ochiladi
+        const currentQuestion = questions[currentQuestionIndex];
+        
+        // Progress va daraja tegi yangilanadi
+        progressEl.textContent = `Savol: ${currentQuestionIndex + 1}/${questions.length}`;
+        levelTagEl.textContent = currentQuestion.level;
+        questionEl.textContent = currentQuestion.q;
+
+        // UI ni tozalash va almashtirish
+        mcContainer.innerHTML = '';
+        gapInput.value = '';
+
+        if (currentQuestion.type === "mc") {
+            mcContainer.classList.remove('hidden');
+            gfContainer.classList.add('hidden');
+            
+            // Multiple Choice tugmalarini yaratish
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                // Standart event listener bosishni xavfsiz boshqaradi
+                button.addEventListener('click', () => handleMultipleChoiceSubmit(option, button));
+                mcContainer.appendChild(button);
+            });
+        } else {
+            mcContainer.classList.add('hidden');
+            gfContainer.classList.remove('hidden');
+            gapInput.focus();
+        }
+    }
+
+    function handleMultipleChoiceSubmit(selectedOption, buttonElement) {
+        if (isLocked) return; // Double-tap himoyasi
+        isLocked = true;
+
+        buttonElement.classList.add('selected');
+        const correctAnswer = questions[currentQuestionIndex].answer;
+
+        // Hardened comparison tekshiruvi
+        if (selectedOption.trim().toLowerCase() === correctAnswer.trim().toLowerCase()) {
+            score++;
+        }
+
+        setTimeout(nextQuestion, 400); // Kichik pauzadan keyin keyingi savol
+    }
+
+    function handleGapFillingSubmit() {
+        if (isLocked) return; // Double-tap himoyasi
+        
+        const userAnswer = gapInput.value;
+        if (!userAnswer.trim()) return; // Bo'sh bo'lsa o'tkazmaydi
+
+        isLocked = true;
+        const correctAnswer = questions[currentQuestionIndex].answer;
+
+        // Hardened comparison tekshiruvi
+        if (userAnswer.trim().toLowerCase() === correctAnswer.trim().toLowerCase()) {
+            score++;
+        }
+
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function calculateLevel(finalScore) {
+        if (finalScore <= 10) return "Elementary (A1)";
+        if (finalScore <= 20) return "Pre-Intermediate (A2)";
+        if (finalScore <= 30) return "Intermediate (B1)";
+        if (finalScore <= 37) return "Upper-Intermediate (B2)";
+        return "Advanced (C1)";
+    }
+
+    function showResults() {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        const finalLevel = calculateLevel(score);
+        levelOutput.textContent = finalLevel;
+        scoreOutput.textContent = `To'g'ri javoblar: ${score} / ${questions.length} ta savoldan.`;
+    }
+
+    function restartQuiz() {
+        startQuiz();
+    }
+</script>
+
+</body>
+</html>
